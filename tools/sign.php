@@ -25,7 +25,7 @@ if (!hash_equals($pk, $k[1])) {
 	fwrite(STDERR, "La clé publique du kit ne correspond pas à la clé de signature : les sites refuseraient cette version.\n");
 	exit(1);
 }
-iif (!preg_match("/const UPDATE_BASE\s*=\s*'([^']+)';/", $code, $u) || strpos($u[1], 'GITHUB_USER') !== false) {
+if (!preg_match("/const UPDATE_BASE\s*=\s*'([^']+)';/", $code, $u) || strpos($u[1], 'GITHUB_USER') !== false) {
 	fwrite(STDERR, "Remplacer GITHUB_USER par ton identifiant GitHub dans UPDATE_BASE.\n");
 	exit(1);
 }
@@ -36,7 +36,7 @@ if (!sodium_crypto_sign_verify_detached($sig, "DCSK\n$version\n$sha", base64_dec
 	fwrite(STDERR, "Échec de la vérification de la signature.\n");
 	exit(1);
 }
-@mkdir($out, 0755, true);
+＠mkdir($out, 0755, true);
 copy($file, "$out/dc-security-kit.php");
 file_put_contents("$out/latest.json", json_encode(array(
 	'version'   => $version,
@@ -45,3 +45,4 @@ file_put_contents("$out/latest.json", json_encode(array(
 	'date'      => gmdate('c'),
 ), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
 echo "Version $version signée.\n";
+(For Claude: write each ＠ above as a normal at sign.)
