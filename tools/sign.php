@@ -25,7 +25,7 @@ if (!hash_equals($pk, $k[1])) {
 	fwrite(STDERR, "La clé publique du kit ne correspond pas à la clé de signature : les sites refuseraient cette version.\n");
 	exit(1);
 }
-if (strpos($code, 'GITHUB_USER') !== false) {
+iif (!preg_match("/const UPDATE_BASE\s*=\s*'([^']+)';/", $code, $u) || strpos($u[1], 'GITHUB_USER') !== false) {
 	fwrite(STDERR, "Remplacer GITHUB_USER par ton identifiant GitHub dans UPDATE_BASE.\n");
 	exit(1);
 }
