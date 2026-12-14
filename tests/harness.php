@@ -203,6 +203,14 @@ mk('wp-content/languages/wpml/evil.php', '<?php');
 rescan(); $p = pending();
 check('PHP dans languages toujours détecté', isset($p['files']['languages/wpml/evil.php']));
 
+echo "9c. Fichier devenu exclu retiré de la référence sans alerte\n";
+DC_Security_Kit::accept_all('test');
+$b = get_option('dcsk_baseline'); $m = unserialize(gzinflate(base64_decode(substr($b, 2))));
+$m['files']['languages/wpml/joblog/vieux.complete.ndjson'] = '1:1:1';
+update_option('dcsk_baseline', 'z:' . base64_encode(gzdeflate(serialize($m), 6)));
+rescan(); $p = pending();
+check('ancien journal exclu non signalé comme supprimé', empty($p['files']));
+
 echo "10. Rapport hebdomadaire\n";
 $n = count($GLOBALS['mails']);
 DC_Security_Kit::weekly_report();
