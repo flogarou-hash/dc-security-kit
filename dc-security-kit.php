@@ -43,8 +43,8 @@ final class DC_Security_Kit {
 	const CRON_UPDATE  = 'dcsk_update';
 
 	/** Mise à jour automatique : adresse de publication et clé publique de vérification. */
-	const UPDATE_BASE = 'https://github.com/GITHUB_USER/dc-security-kit/releases/latest/download/';
-	const PUBLIC_KEY  = 'REMPLACER_PAR_LA_CLE_PUBLIQUE';
+	const UPDATE_BASE = 'https://github.com/flogarou-hash/dc-security-kit/releases/latest/download/';
+	const PUBLIC_KEY  = 'LM1a+B6efSTLsWVUc52ePhAVeO/6A2pacYCp00Pihls=';
 
 	/** Versions minimales sûres (failles critiques connues). */
 	const MIN_VERSIONS = array(
