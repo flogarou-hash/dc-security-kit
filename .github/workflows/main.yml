@@ -1,1 +1,59 @@
+name: Publication DC Security Kit
 
+on:
+  push:
+    branches: [main]
+    paths: ['dc-security-kit.php']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: sodium, zlib
+
+      - name: Vérification de la syntaxe
+        run: php -l dc-security-kit.php
+
+      - name: Tests
+        run: php tests/harness.php
+
+      - name: Lecture de la version
+        id: v
+        run: echo "version=$(grep -oP "define\('DCSK_VERSION', '\K[0-9.]+" dc-security-kit.php)" >> "$GITHUB_OUTPUT"
+
+      - name: Version déjà publiée ?
+        id: exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "v${{ steps.v.outputs.version }}" >/dev/null 2>&1; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "::warning::La version ${{ steps.v.outputs.version }} existe déjà. Augmente DCSK_VERSION pour publier."
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Signature
+        if: steps.exists.outputs.skip == 'false'
+        env:
+          DCSK_SIGNING_KEY: ${{ secrets.DCSK_SIGNING_KEY }}
+        run: php tools/sign.php dc-security-kit.php dist
+
+      - name: Publication
+        if: steps.exists.outputs.skip == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v${{ steps.v.outputs.version }}" dist/dc-security-kit.php dist/latest.json \
+            --title "DC Security Kit ${{ steps.v.outputs.version }}" \
+            --notes "Version signée ${{ steps.v.outputs.version }}. Les sites l'installent automatiquement sous 24 h." \
+            --latest
