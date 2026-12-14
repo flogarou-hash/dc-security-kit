@@ -2,7 +2,7 @@
 /**
  * Plugin Name: DC Security Kit
  * Description: Durcissement et surveillance de sécurité WordPress (intégrité des fichiers, administrateurs, plugins, uploads, alertes).
- * Version: 2.1.0
+ * Version: 2.1.1
  * Author: Digital Corner
  * Author URI: https://digitalcorner.me
  *
@@ -30,7 +30,7 @@ if (!defined('ABSPATH')) {
 if (defined('DCSK_VERSION')) {
 	return;
 }
-define('DCSK_VERSION', '2.1.0');
+define('DCSK_VERSION', '2.1.1');
 
 final class DC_Security_Kit {
 
@@ -627,6 +627,15 @@ final class DC_Security_Kit {
 		return $roots;
 	}
 
+	/** Un chemin de la référence relève-t-il d'une règle d'exclusion ? */
+	private static function path_skipped($path) {
+		$parts = explode('/', $path);
+		if (self::skip_file((string) end($parts))) {
+			return true;
+		}
+		return (bool) array_intersect(array_slice($parts, 1, -1), self::SKIP_DIRS);
+	}
+
 	private static function skip_file($name) {
 		// Journaux et données non exécutables écrits en continu par certains plugins (WPML, etc.).
 		return (bool) preg_match('/\.(log|ndjson)$/i', $name) || in_array($name, self::SKIP_FILES, true);
@@ -890,6 +899,12 @@ final class DC_Security_Kit {
 		}
 
 		$base_files   = isset($base['files']) ? $base['files'] : array();
+		// Fichiers devenus exclus (nouvelle règle) : retirés de la référence sans alerte.
+		foreach (array_keys($base_files) as $path) {
+			if (self::path_skipped($path)) {
+				unset($base_files[$path]);
+			}
+		}
 		$base_uploads = isset($base['uploads']) ? $base['uploads'] : array();
 		list($pending_files, $new_files)     = self::diff_maps($base_files, $files, $accept);
 		list($pending_uploads, $new_uploads) = self::diff_maps($base_uploads, $uploads, array());
